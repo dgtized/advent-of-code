@@ -13,7 +13,7 @@
 (assert (= 16309368 (part1 (parse input))))
 
 (defn part2 [in]
-  in)
+  (apply * (mapv first (take 3 (sort-by second (frequencies in))))))
 
-(assert (= (part2 (parse example))))
-(assert (= (part2 (parse input))))
+(assert (= 193050 (part2 (parse example))))
+(assert (= 60294190 (part2 (parse input))))
