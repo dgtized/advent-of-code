@@ -34,7 +34,18 @@
 (assert (= 3958 (part1 (parse input))))
 
 (defn part2 [in]
-  in)
+  (let [fs (frequencies in)]
+    (loop [curr "r" cost 0 goals fs]
+      (if (empty? goals)
+        cost
+        (let [furthest (apply max-key (fn [x] (distance curr x)) (keys goals))
+              step (distance curr furthest)]
+          (recur furthest (+ cost step (* 6 (dec (get goals furthest))))
+                 (dissoc goals furthest)))))))
 
-(assert (= (part2 (parse example))))
-(assert (= (part2 (parse input))))
+(frequencies (str->vec "rybryb"))
+(part2 (str->vec "rybryb"))
+
+(assert (= 32 (part2 (parse "rybryb"))))
+(assert (= 33 (part2 (parse "vrvbvg"))))
+(assert (= 6511 (part2 (parse input))))
