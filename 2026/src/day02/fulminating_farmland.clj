@@ -43,9 +43,6 @@
           (recur furthest (+ cost step (* 6 (dec (get goals furthest))))
                  (dissoc goals furthest)))))))
 
-(frequencies (str->vec "rybryb"))
-(part2 (str->vec "rybryb"))
-
 (assert (= 32 (part2 (parse "rybryb"))))
 (assert (= 33 (part2 (parse "vrvbvg"))))
 (assert (= 6511 (part2 (parse input))))
