@@ -1,6 +1,7 @@
 (ns day03.foggy-forest
   (:require
    [aoc.grid :as ag]
+   [aoc.vector :as v]
    [clojure.string :as str]))
 
 (def input (slurp "src/day03/input"))
@@ -40,8 +41,42 @@
 (assert (= 5 (part1 (parse example))))
 (assert (= 312 (part1 (parse input))))
 
-(defn part2 [in]
-  in)
+(comment
+  [0 0]
+  (v/v+ [2 1] (v/rotate-right [2 1]))
+  (v/v+ [3 -1] (v/rotate-right (v/rotate-right [2 1])))
+  (v/v+ [1 -2] (v/rotate-right (v/rotate-right (v/rotate-right [2 1])))))
 
-(assert (= (part2 (parse example))))
-(assert (= (part2 (parse input))))
+(defn clockwise-candidates [anchor positions]
+  (let [[ax ay] anchor]
+    (filter (fn [p]
+              (let [[x y] p]
+                (and (not= p anchor) (< ax x) (<= ay y))))
+            positions)))
+
+(defn rotated-box [anchor positions]
+  (for [b (clockwise-candidates anchor positions)
+        :let [[x y] (mapv - b anchor)
+              c (mapv + b (v/rotate-right [x y]))
+              d (mapv + c (v/rotate-right (v/rotate-right [x y])))]
+        :when (and (contains? positions b) (contains? positions c) (contains? positions d))]
+    [anchor b c d]))
+
+;; rotations, but still should be a unique top-left for each 90 degree arc.
+(defn part2 [in]
+  (mapcat (fn [p] (rotated-box p in)) in))
+
+(assert (= 6 (count (part2 (parse "#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#")))))
+
+(assert (= 5 (count (part2 (parse "#.###
+.##.#
+##.##
+.#.#.
+.##.#")))))
+(assert (= 1417 (count (part2 (parse input)))))
