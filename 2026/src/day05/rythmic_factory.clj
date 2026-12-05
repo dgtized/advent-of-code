@@ -69,11 +69,6 @@
 (assert (= 4268 (part1 (parse example))))
 (assert (= 19096 (part1 (parse input))))
 
-(defn paths-from-state [state cmds]
-  (distinct
-   (for [path (all-paths cmds 3)]
-     (parse-long (run-machine state path)))))
-
 (defn part2 [in]
   (let [cmds (set in)]
     (loop [seen #{} queue [0]]
@@ -82,7 +77,9 @@
         (let [state (peek queue)]
           (if (contains? seen state)
             (recur seen (pop queue))
-            (let [new-states (paths-from-state (str state) cmds)]
+            (let [new-states
+                  (for [cmd cmds]
+                    (parse-long (run-machine (str state) [cmd])))]
               (recur (conj seen state)
                      (into queue new-states)))))))))
 
