@@ -1,6 +1,7 @@
 (ns day05.rythmic-factory
   (:require [clojure.string :as str]
-            [aoc.combinatorics :as ac]))
+            [aoc.combinatorics :as ac]
+            [clojure.set :as set]))
 
 (def input (slurp "src/day05/input"))
 (def example (slurp "src/day05/example"))
@@ -36,8 +37,14 @@
          (step "101" "[1->2]")
          (step "0" "[1]"))
 
-(defn run-machine [cmds]
-  (reduce step "0" cmds))
+(defn limit-step [state cmd]
+  (let [r (step state cmd)]
+    (if (> (count r) 4)
+      state
+      r)))
+
+(defn run-machine [start cmds]
+  (reduce limit-step start cmds))
 
 (defn all-paths
   [cmds max-depth]
@@ -49,9 +56,12 @@
        (take max-depth)
        (apply concat)))
 
+;; (count (all-paths (parse example) 3))
+;; (count (all-paths (parse example) 4))
+
 (defn part1 [in]
   (->> (for [path (all-paths (set in) 3)]
-         [path (parse-long (run-machine path))])
+         [path (parse-long (run-machine "0" path))])
        (mapv second)
        distinct
        (apply +)))
@@ -59,8 +69,22 @@
 (assert (= 4268 (part1 (parse example))))
 (assert (= 19096 (part1 (parse input))))
 
-(defn part2 [in]
-  in)
+(defn paths-from-state [state cmds]
+  (distinct
+   (for [path (all-paths cmds 3)]
+     (parse-long (run-machine state path)))))
 
-(assert (= (part2 (parse example))))
-(assert (= (part2 (parse input))))
+(defn part2 [in]
+  (let [cmds (set in)]
+    (loop [seen #{} queue [0]]
+      (if (empty? queue)
+        seen
+        (let [state (peek queue)]
+          (if (contains? seen state)
+            (recur seen (pop queue))
+            (let [new-states (paths-from-state (str state) cmds)]
+              (recur (conj seen state)
+                     (into queue new-states)))))))))
+
+(time (assert (= 35332647 (apply + (part2 (parse example))))))
+(time (assert (= 40829482 (apply + (part2 (parse input))))))
