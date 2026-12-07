@@ -41,11 +41,11 @@
                      (set args))])
        (into {})))
 
-(defn resolve-order [in]
-  (plan-for (as-graph in) "SHOVEL"))
+(defn resolve-order [in start]
+  (plan-for (as-graph in) start))
 
-(comment (resolve-order (parse example))
-         (resolve-order (parse input)))
+(comment (resolve-order (parse example) "SHOVEL")
+         (resolve-order (parse input) "SHOVEL"))
 
 (defn interpreter [rules g place]
   (let [[cmd & args] (get rules place)]
@@ -59,16 +59,16 @@
                                        (get g (second args) [0 0]))
                                  0.5))))))
 
-(defn part1 [in]
+(defn solve [in start]
   (let [rules (into {} (for [[place & args] in]
                          [place args]))]
-    (reduce (partial interpreter rules) {} (resolve-order in))))
+    (get (reduce (partial interpreter rules) {} (resolve-order in start))
+         start)))
 
-(assert (= [10185 13797] (get (part1 (parse example)) "SHOVEL")))
-(assert (= [19385 14297] (get (part1 (parse input)) "SHOVEL")))
+(assert (= [10185 13797] (solve (parse example) "SHOVEL")))
+(assert (= [19385 14297] (solve (parse input) "SHOVEL")))
 
 (defn part2 [in]
   in)
 
-(assert (= (part2 (parse example))))
-(assert (= (part2 (parse input))))
+(assert (= (solve (parse input) "X")))
