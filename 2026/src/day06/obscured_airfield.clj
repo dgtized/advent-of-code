@@ -123,10 +123,12 @@
 
 (defn part2 [in]
   (let [connections (connectivity in)]
-    (for [e (edges connections)]
-      (let [grid (fill connections e)
-            delta (v/v- [47 30] (get grid 1))]
-        (for [n [1 2 3 2026]]
-          (v/v+ (get grid n) delta))))))
+    (some (fn [e]
+            (let [grid (fill connections e)
+                  delta (v/v- [47 30] (get grid 1))]
+              (when (and (= (v/v+ (get grid 2) delta) [29 59])
+                         (= (v/v+ (get grid 3) delta) [56 35]))
+                (v/v+ (get grid 2026) delta))))
+          (edges connections))))
 
-(assert (= (part2 (parse input))))
+(assert (= [44 57] (part2 (parse input))))
