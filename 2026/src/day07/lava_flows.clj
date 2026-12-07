@@ -1,7 +1,12 @@
 (ns day07.lava-flows
   (:require
    [aoc.vector :as v]
-   [clojure.string :as str]))
+   [clojure.string :as str])
+  (:import
+   [java.awt Color Graphics2D RenderingHints]
+   [java.awt.image BufferedImage]
+   [java.io File]
+   [javax.imageio ImageIO]))
 
 (def input (slurp "src/day07/input"))
 (def example (slurp "src/day07/example"))
@@ -62,13 +67,52 @@
 (defn solve [in start]
   (let [rules (into {} (for [[place & args] in]
                          [place args]))]
-    (get (reduce (partial interpreter rules) {} (resolve-order in start))
-         start)))
+    (reduce (partial interpreter rules) {} (resolve-order in start))))
 
-(assert (= [10185 13797] (solve (parse example) "SHOVEL")))
-(assert (= [19385 14297] (solve (parse input) "SHOVEL")))
+(defn part1 [in start]
+  (get (solve in start) start))
+
+(assert (= [10185 13797] (part1 (parse example) "SHOVEL")))
+(assert (= [19385 14297] (part1 (parse input) "SHOVEL")))
 
 (defn part2 [in]
-  in)
+  (reduce (fn [g place]
+            (let [solution (solve in place)]
+              (if (every? seq (vals solution))
+                (merge g solution)
+                g)))
+          {}
+          (mapv first in)))
 
-(assert (= (solve (parse input) "X")))
+(defn scaled [points size]
+  (let [min-x (first (apply min-key first points))
+        max-x (first (apply max-key first points))
+        min-y (second (apply min-key second points))
+        max-y (second (apply max-key second points))
+        dx (- max-x min-x)
+        dy (- max-y min-y)
+        _ (println [[min-x max-x dx] [min-y max-y dy]])
+        scale 12000.0]
+    (for [[x y] points]
+      [(* size (/ (- x 10000) scale))
+       (* size (/ (- y 10000) scale))])))
+
+(defn render [points filename]
+  (let [size 1200
+        image (BufferedImage. size size BufferedImage/TYPE_INT_ARGB)
+        gr (.createGraphics image)]
+    (try
+      (.setRenderingHint gr
+                         RenderingHints/KEY_ANTIALIASING
+                         RenderingHints/VALUE_ANTIALIAS_ON)
+      (.setColor gr Color/WHITE)
+      (.fillRect gr 0 0 size size)
+      (.setColor gr Color/BLACK)
+      (doseq [[x y] points]
+        (.drawOval gr (- x 1.5) (- y 1.5) 3 3))
+      (ImageIO/write image "png" (File. (str "src/day06/" filename ".png")))
+      image
+      (finally (.dispose gr)))))
+
+(render (scaled (vals (part2 (parse input))) 1200.0) "marks-spot")
+
