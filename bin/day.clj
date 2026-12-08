@@ -40,6 +40,20 @@
           (spit day-input body))
         (println day-input " already downloaded")))))
 
+(defn problem-name [year day]
+  (when-let [headers (session-headers)]
+    (let [url (format "https://adventofcode.com/%4d/day/%d" year day)]
+      (println "fetching" url)
+      (when-let [body (:body (http/get url {:headers headers}))]
+        (if-let [m (re-find #"<h2>--- Day \d+: ([^-]+) ---</h2>" body)]
+          (let [title (last m)]
+            (-> title
+                (str/replace #"\s+" "-")
+                str/lower-case))
+          (println "Unable to find problem name at " url))))))
+
+;; (problem-name 2024 15)
+
 (defn build-day [{:keys [year day] :as opts}]
   (let [today (format "%4d/src/day%02d" year day)]
     (if-not (fs/directory? today)
@@ -48,7 +62,8 @@
           (fetch-input opts)
           (spit (format "%s/example" today) "")
           (generate (format "%d/template.clj" year)
-                    (merge {:problem (format "day%02d" day)} opts)))
+                    (merge {:problem (or (problem-name year day)
+                                         (format "day%02d" day))} opts)))
       (println today "already exists"))))
 
 (defn advent-day? [day]
