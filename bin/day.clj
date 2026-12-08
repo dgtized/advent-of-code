@@ -24,19 +24,21 @@
                 (str/replace #"template" (kebab-case problem))))
       (println day-template "already exists"))))
 
-(defn fetch-input [{:keys [year day]}]
+(defn session-headers []
   (if-let [session (System/getenv "AOC_SESSION")]
+    {"Cookie" (str "session=" session)
+     "User-Agent" "github.com/dgtized/advent-of-code by dgtized@gmail.com"}
+    (println "Set AOC_SESSION to download input")))
+
+(defn fetch-input [{:keys [year day]}]
+  (when-let [headers (session-headers)]
     (let [url (format "https://adventofcode.com/%4d/day/%d/input" year day)
           day-input (format "%4d/src/day%02d/input" year day)]
       (println "fetching " url " -> " day-input)
       (if-not (fs/exists? day-input)
-        (let [headers
-              {"Cookie" (str "session=" session)
-               "User-Agent" "github.com/dgtized/advent-of-code by dgtized@gmail.com"}
-              body (:body (http/get url {:headers headers}))]
+        (let [body (:body (http/get url {:headers headers}))]
           (spit day-input body))
-        (println day-input " already downloaded")))
-    (println "Set AOC_SESSION to download input")))
+        (println day-input " already downloaded")))))
 
 (defn build-day [{:keys [year day] :as opts}]
   (let [today (format "%4d/src/day%02d" year day)]
