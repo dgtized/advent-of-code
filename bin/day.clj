@@ -92,7 +92,7 @@
 
 ;; Create todays input if missing
 (defn -main [args]
-  (let [now (java.time.ZonedDateTime/now)
+  (let [now (java.time.ZonedDateTime/now (java.time.ZoneId/of "America/New_York"))
         opts (cli/parse-opts args cli-spec)]
     (if (or (:help opts) (:h opts))
       (help-args cli-spec)
