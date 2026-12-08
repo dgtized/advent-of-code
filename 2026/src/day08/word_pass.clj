@@ -1,4 +1,5 @@
-(ns day08.word-pass)
+(ns day08.word-pass
+  (:require [clojure.string :as str]))
 
 (def input (slurp "src/day08/input"))
 (def example (slurp "src/day08/example"))
@@ -26,6 +27,35 @@
 
 (assert (= "dceacbed" (part1 (parse example))))
 (assert (= "hfcwjvcpqhvwjpqh" (part1 (parse input))))
+
+(defn seek [seed target limit]
+  (some (fn [[s i]]
+          (let [idx (str/index-of s target limit)]
+            (when (> (or idx 0) limit)
+              [idx (count s) i])))
+        (iterate step [seed 0])))
+
+(let [{:keys [seed]} (parse example)
+      target "dceacbed" #_"edebcaac"
+      hits (take 50
+                 (iterate (fn [[limit & _]] (seek seed target (inc limit)))
+                          [0 0 0]))]
+  (mapv (fn [a b] [b (mapv - b a)])
+        hits (rest hits)))
+
+(defn indices-of [s value]
+  (loop [start 0
+         acc []]
+    (if-let [idx (str/index-of s value start)]
+      (recur (inc idx) (conj acc idx))
+      acc)))
+
+(let [opts (parse input)
+      s (generate opts)]
+  (into {} (for [letter (mapv str (:seed opts))]
+             [letter (take 20 (indices-of s letter))])))
+
+;; (generate2 (parse example))
 
 (defn part2 [in]
   in)
