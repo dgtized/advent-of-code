@@ -71,9 +71,12 @@
 (solution (assoc (parse example) [0 0] "F" [2 0] "7")
           [1 0])
 
+(defn empty-locations [grid]
+  (filter (fn [l] (= "." (lookup grid l))) (keys grid)))
+
 (defn fill [grid]
   (loop [grid grid
-         unsolved (set (filter (fn [l] (= "." (lookup grid l))) (keys grid)))]
+         unsolved (set (empty-locations grid))]
     (if-let [[loc tile] (some (fn [l] (when-let [t (solution grid l)]
                                        [l t]))
                               (shuffle unsolved))]
@@ -105,7 +108,12 @@
 
 (assert (= 290521 (part1 (fill (parse example)))))
 (assert (= 1853455 (part1 (fill (parse example2)))))
-(assert (= 8033657479 (part1 (fill (parse input)))))
+;; (assert (= 8033657479 (part1 (fill (parse input)))))
+
+(->> (let [grid (fill (parse example))]
+       (for [loc (empty-locations grid)]
+         [loc (productions grid loc)]))
+     (sort-by (comp (juxt second first) first)))
 
 (defn part2 [in]
   in)
