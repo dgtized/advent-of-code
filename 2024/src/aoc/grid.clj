@@ -6,9 +6,9 @@
         w (first (apply max-key first ks))
         h (second (apply max-key second ks))]
     (str/join "\n"
-              (for [y (range h)]
+              (for [y (range (inc h))]
                 (apply str
-                       (for [x (range w)]
+                       (for [x (range (inc w))]
                          (get grid [x y])))))))
 
 (defn lines->grid [lines]
