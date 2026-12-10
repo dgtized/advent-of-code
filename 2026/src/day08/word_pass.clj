@@ -1,5 +1,7 @@
 (ns day08.word-pass
-  (:require [clojure.string :as str]))
+  (:require
+   [clojure.math :as math]
+   [clojure.string :as str]))
 
 (def input (slurp "src/day08/input"))
 (def example (slurp "src/day08/example"))
@@ -55,10 +57,33 @@
   (into {} (for [letter (mapv str (:seed opts))]
              [letter (take 20 (indices-of s letter))])))
 
+;; https://en.wikipedia.org/wiki/Triangular_number
+(defn triangle-root [x]
+  (if (<= x 0)
+    0
+    (long (/ (inc (math/sqrt (* 8 x))) 2))))
+
+(defn progression [x]
+  (/ (* x (inc x)) 2))
+
+(defn get-char-at [seed pos]
+  (let [length (count seed)
+        root (triangle-root (- pos length))
+        upper (+ (progression root) length)
+        pos' (+ root (- upper pos))]
+    (println [pos root upper pos'])
+    (if (> pos' length)
+      (recur seed pos')
+      (nth seed (dec pos')))))
+
 ;; (generate2 (parse example))
 
-(defn part2 [in]
-  in)
+(defn part2 [{:keys [seed start length]}]
+  (apply str (for [pos (range start (+ start length))]
+               (do (println "pos" pos)
+                   (get-char-at seed pos)))))
 
-(assert (= (part2 (parse example))))
-(assert (= (part2 (parse input))))
+(assert (= "edebcaac"
+           (part2 (update (parse example) :start + 100000000000000))))
+(assert (= "cwjppcvhfcwjhqhf"
+           (part2 (update (parse input) :start + 100000000000000))))
