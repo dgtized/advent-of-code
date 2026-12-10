@@ -125,21 +125,17 @@
     (let [conns (disj (set (active-connections grid succ)) curr)]
       (cond (= succ start)
             nil
-            (= (count conns) 1)
-            (recur succ (first conns))
+            (= (lookup grid succ) ".")
+            succ
             :else
-            succ))))
+            (recur succ (first conns))))))
 
 (let [grid (fill (parse example))]
   [(find-edge grid [0 0] [1 0])])
 
 (defn path-edges [grid loc]
-  (let [conns (connected grid loc)]
+  (let [conns (active-connections grid loc)]
     (set (keep (fn [c] (find-edge grid loc c)) conns))))
-
-(let [grid (fill (parse example))]
-  {[0 0] (path-edges grid [0 0])
-   [0 2] (path-edges grid [0 2])})
 
 (defn connected-set [grid loc]
   (loop [seen #{} to-visit [loc]]
@@ -159,6 +155,13 @@
       (let [new-set (connected-set grid loc)]
         (recur (conj sets new-set) (set/difference unknown new-set)))
       sets)))
+
+(let [grid (fill (parse example))]
+  (for [s (all-connected grid)]
+    {:set s
+     ;; (lookup grid (first s))
+     ;; (active-connections grid (first s))
+     :edges (path-edges grid (first s))}))
 
 (defn only [xs]
   (when (and (seq xs) (= 1 (count xs)))
