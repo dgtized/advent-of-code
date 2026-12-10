@@ -102,10 +102,10 @@
 
 (comment
   (do (println)
-      (println (ag/grid->str (part1 (parse example)))))
+      (println (ag/grid->str (fill (parse example)))))
 
   (do (println)
-      (println (ag/grid->str (part1 (parse example2))))))
+      (println (ag/grid->str (fill (parse example2))))))
 
 
 (assert (= 290521 (part1 (fill (parse example)))))
@@ -117,8 +117,77 @@
          [loc (productions grid loc)]))
      (sort-by (comp (juxt second first) first)))
 
-(defn part2 [in]
-  in)
+(defn active-connections [grid loc]
+  (mapv (partial v/v+ loc) (get connections (lookup grid loc))))
 
-(assert (= (part2 (parse example))))
-(assert (= (part2 (parse input))))
+(defn find-edge [grid start succ]
+  (loop [curr start succ succ]
+    (let [conns (disj (set (active-connections grid succ)) curr)]
+      (cond (= succ start)
+            nil
+            (= (count conns) 1)
+            (recur succ (first conns))
+            :else
+            succ))))
+
+(let [grid (fill (parse example))]
+  [(find-edge grid [0 0] [1 0])])
+
+(defn path-edges [grid loc]
+  (let [conns (connected grid loc)]
+    (for [c conns]
+      (find-edge grid loc c))))
+
+(let [grid (fill (parse example))]
+  {[0 0] (path-edges grid [0 0])
+   [0 2] (path-edges grid [0 2])})
+
+(defn connected-set [grid loc]
+  (loop [seen #{} to-visit [loc]]
+    (if (empty? to-visit)
+      seen
+      (let [curr (peek to-visit)
+            visited (conj seen curr)
+            conns (set/difference (set (active-connections grid curr)) visited)]
+        (if (= "." (lookup grid curr))
+          (recur seen (pop to-visit))
+          (recur visited (into (pop to-visit) conns)))))))
+
+(defn all-connected [grid]
+  (loop [sets []]
+    (if-let [loc (some (fn [l] (when-not (#{"." "#"} (lookup grid l)) l))
+                       (set/difference (set (keys grid)) (apply set/union sets)))]
+      (recur (conj sets (connected-set grid loc)))
+      sets)))
+
+(defn edge-solve [grid loc]
+  (let [edges (set (path-edges grid loc))]
+    (some (fn [e]
+            (let [prods (remove (fn [p]
+                                  (seq (set/intersection
+                                        (set (active-connections (assoc grid e p) e))
+                                        edges)))
+                                (productions grid e))]
+              (when (= (count prods) 1)
+                [e (first prods)])))
+          edges)))
+
+(defn solve-edges [grid]
+  (loop [grid grid]
+    (let [sets (all-connected grid)]
+      (if-let [[loc tile] (some (fn [s] (edge-solve grid (first s))) sets)]
+        (recur (assoc grid loc tile))
+        grid))))
+
+(connected-set (fill (parse example)) [0 0])
+(all-connected (fill (parse example)))
+
+(println (ag/grid->str (solve-edges (fill (parse example2)))))
+
+
+(defn part2 [in]
+  (print-cost (solve-edges (fill in))))
+
+(assert (= 662985 (part2 (parse example))))
+(assert (= (part2 (parse example2))))
+;; (assert (= (part2 (parse input))))
