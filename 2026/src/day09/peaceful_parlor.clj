@@ -225,4 +225,4 @@
 (assert (= 662985 (part2 (parse example))))
 ;; still finding two connected paths
 (assert (= 2663193 (part2 (parse example2))))
-;; (assert (= (part2 (parse input))))
+;; (assert (= 8730964912 (part2 (parse input))))
