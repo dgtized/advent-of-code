@@ -160,34 +160,40 @@
       (recur (conj sets (connected-set grid loc)))
       sets)))
 
-(defn edge-solve [grid loc]
-  (let [edges (set (path-edges grid loc))]
+(defn edge-solve [grid current-set]
+  (let [edges (set (path-edges grid (first current-set)))]
     (some (fn [e]
             (let [prods (remove (fn [p]
-                                  (seq (set/intersection
-                                        (set (active-connections (assoc grid e p) e))
-                                        edges)))
+                                  (let [new (set (active-connections (assoc grid e p) e))]
+                                    (or (seq (set/intersection new edges))
+                                        (every? (fn [c] (contains? current-set c)) new))))
                                 (productions grid e))]
               (when (= (count prods) 1)
                 [e (first prods)])))
           edges)))
 
+;; (edge-solve (parse example) [0 0])
+
 (defn solve-edges [grid]
   (loop [grid grid]
     (let [sets (all-connected grid)]
-      (if-let [[loc tile] (some (fn [s] (edge-solve grid (first s))) sets)]
-        (recur (assoc grid loc tile))
-        grid))))
+      (println)
+      (println (ag/grid->str grid))
+      (println (count sets))
+      (let [solution (some (fn [s] (edge-solve grid s)) sets)]
+        (cond (or (= (count sets) 1) (nil? solution))
+              grid
+              :else
+              (let [[l t] solution]
+                (recur (fill (assoc grid l t)))))))))
 
 (connected-set (fill (parse example)) [0 0])
 (all-connected (fill (parse example)))
-
-(println (ag/grid->str (solve-edges (fill (parse example2)))))
-
 
 (defn part2 [in]
   (print-cost (solve-edges (fill in))))
 
 (assert (= 662985 (part2 (parse example))))
-(assert (= (part2 (parse example2))))
+;; still finding two connected paths
+(assert (= 2663193 (part2 (parse example2))))
 ;; (assert (= (part2 (parse input))))
