@@ -225,4 +225,5 @@
 (assert (= 662985 (part2 (parse example))))
 ;; still finding two connected paths
 (assert (= 2663193 (part2 (parse example2))))
+;; EXPENSIVE, runs for at least a minute to converge
 ;; (assert (= 8730964912 (part2 (parse input))))
