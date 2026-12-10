@@ -75,13 +75,15 @@
   (filter (fn [l] (= "." (lookup grid l))) (keys grid)))
 
 (defn fill [grid]
-  (loop [grid grid
-         unsolved (set (empty-locations grid))]
-    (if-let [[loc tile] (some (fn [l] (when-let [t (solution grid l)]
-                                       [l t]))
-                              (shuffle unsolved))]
-      (recur (assoc grid loc tile) (disj unsolved loc))
-      grid)))
+  (loop [grid grid]
+    (let [unsolved (empty-locations grid)
+          g' (reduce (fn [g l] (if-let [t (solution g l)]
+                                (assoc g l t)
+                                g))
+                     grid unsolved)]
+      (if (= grid g')
+        grid
+        (recur g')))))
 
 (def costs {"|" 2
             "-" 3
@@ -108,7 +110,7 @@
 
 (assert (= 290521 (part1 (fill (parse example)))))
 (assert (= 1853455 (part1 (fill (parse example2)))))
-;; (assert (= 8033657479 (part1 (fill (parse input)))))
+(time (assert (= 8033657479 (part1 (fill (parse input))))))
 
 (->> (let [grid (fill (parse example))]
        (for [loc (empty-locations grid)]
