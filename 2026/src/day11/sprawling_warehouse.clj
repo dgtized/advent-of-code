@@ -55,7 +55,10 @@
       [[a' b']])))
 
 (defn solve-intervals [in]
-  (reduce (fn [intervals insn] (intervals/merge-intervals (mapcat (partial reverse-interp insn) intervals)))
+  (reduce (fn [intervals insn]
+            (->> intervals
+                 (mapcat (partial reverse-interp insn))
+                 intervals/merge-intervals))
           [[2026 2026]] (reverse in)))
 
 ;; (solve-intervals (parse example))
