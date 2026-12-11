@@ -2,6 +2,7 @@
   (:require [aoc.grid :as ag]
             [clojure.string :as str]
             [aoc.vector :as v]
+            [aoc.collections :as coll]
             [clojure.set :as set]))
 
 (def input (slurp "src/day09/input"))
@@ -159,14 +160,6 @@
      ;; (active-connections grid (first s))
      :edges (path-edges grid (first s))}))
 
-(defn only [xs]
-  (when (and (seq xs) (= 1 (count xs)))
-    (first xs)))
-
-(comment
-  (only nil)
-  (only [1]))
-
 (defn edge-solve [grid current-set relax]
   (let [edges (path-edges grid (first current-set))]
     (when (seq edges)
@@ -193,7 +186,7 @@
     (let [sets (all-connected grid)
           relax (= (count sets) 2)
           _ (println (count sets))
-          solution (some (fn [s] (some-> (edge-solve grid s relax) only :change)) sets)]
+          solution (some (fn [s] (some-> (edge-solve grid s relax) coll/only :change)) sets)]
       (cond (or (= (count sets) 1) (nil? solution))
             grid
             :else
