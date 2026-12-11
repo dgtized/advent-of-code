@@ -35,8 +35,44 @@
 (assert (= 3545 (part1 (parse example))))
 (assert (= 9201697943388 (part1 (parse input))))
 
-(defn part2 [in]
-  in)
+(defn reverse-interp
+  [[[op value] condition] [a b]]
+  (let [[a' b']
+        (cond (= op :+)
+              [(- a value) (- b value)]
+              (= op :-)
+              [(- value b) (- value a)])]
+    (if condition
+      (let [[cmp cvalue] condition]
+        (filter (fn [[a b]] (<= a b))
+                (cond (= cmp :<)
+                      [[a' (min b' (dec cvalue))]
+                       [(max a cvalue) b]]
+                      (= cmp :>)
+                      [[(max a' (inc cvalue)) b']
+                       [a (min b cvalue)]])))
+      [[a' b']])))
 
-(assert (= (part2 (parse example))))
-(assert (= (part2 (parse input))))
+(defn merge-intervals [intervals]
+  (if (empty? intervals)
+    []
+    (let [sorted (sort-by first intervals)]
+      (reduce (fn [acc [start end]]
+                (let [[prev-start prev-end] (peek acc)]
+                  (if (<= start (inc prev-end))
+                    (conj (pop acc) [prev-start (max prev-end end)])
+                    (conj acc [start end]))))
+              [(first sorted)]
+              (rest sorted)))))
+
+(defn solve-intervals [in]
+  (reduce (fn [intervals insn] (merge-intervals (mapcat (partial reverse-interp insn) intervals)))
+          [[2026 2026]] (reverse in)))
+
+;; (solve-intervals (parse example))
+
+(defn part2 [in]
+  (reduce + (map (fn [[a b]] (- b (dec a))) (solve-intervals in))))
+
+(assert (= 40 (part2 (parse example))))
+(assert (= 162176449077284 (part2 (parse input))))
