@@ -11,10 +11,6 @@
 (defn parse [in]
   (ag/lines->grid (str/split-lines in)))
 
-(defn neighbors [loc]
-  (for [dir v/cardinal]
-    (v/v+ loc dir)))
-
 (defn lookup [grid loc]
   (str (get grid loc "#")))
 
