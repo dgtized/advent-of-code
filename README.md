@@ -50,3 +50,7 @@ Experimented with solving each problem using Clojure and [`Clerk`](https://githu
 ## 2023
 
 Focused on Clojure, though I think I did a couple using Babashka (a Clojure dialect)
+
+## 2024 -
+
+Focused on Clojure
