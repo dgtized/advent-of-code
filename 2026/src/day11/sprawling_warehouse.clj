@@ -1,5 +1,6 @@
 (ns day11.sprawling-warehouse
-  (:require [clojure.string :as str]))
+  (:require [clojure.string :as str]
+            [aoc.intervals :as intervals]))
 
 (def input (slurp "src/day11/input"))
 (def example (slurp "src/day11/example"))
@@ -53,20 +54,8 @@
                        [a (min b cvalue)]])))
       [[a' b']])))
 
-(defn merge-intervals [intervals]
-  (if (empty? intervals)
-    []
-    (let [sorted (sort-by first intervals)]
-      (reduce (fn [acc [start end]]
-                (let [[prev-start prev-end] (peek acc)]
-                  (if (<= start (inc prev-end))
-                    (conj (pop acc) [prev-start (max prev-end end)])
-                    (conj acc [start end]))))
-              [(first sorted)]
-              (rest sorted)))))
-
 (defn solve-intervals [in]
-  (reduce (fn [intervals insn] (merge-intervals (mapcat (partial reverse-interp insn) intervals)))
+  (reduce (fn [intervals insn] (intervals/merge-intervals (mapcat (partial reverse-interp insn) intervals)))
           [[2026 2026]] (reverse in)))
 
 ;; (solve-intervals (parse example))
