@@ -27,18 +27,23 @@
         [rows cols] (ag/dims grid)]
     (reduce-kv
      (fn [g [x y] v]
-       (merge g (translate (:recursive (get rooms v))
+       (merge g (translate (:recursive (get rooms (str v)))
                            [(* x rows) (* y cols)])))
      {}
      grid)))
 
-(expand {"a" {:room "a"
-              :recursive (ag/lines->grid ["aba" "bab" "aba"])
-              :mundane (ag/lines->grid ["#.#" "..." "#.#"])}
-         "b" {:room "b"
-              :recursive (ag/lines->grid ["bbb" "aaa" "bbb"])
-              :mundane (ag/lines->grid ["..." "..." "..."])}}
-        "a")
+(println)
+(println (ag/grid->str
+          (expand {"a" {:room "a"
+                        :recursive (ag/lines->grid ["aca" "bab" "aba"])
+                        :mundane (ag/lines->grid ["#.#" "..." "#.#"])}
+                   "b" {:room "b"
+                        :recursive (ag/lines->grid ["bbb" "aaa" "bbb"])
+                        :mundane (ag/lines->grid ["..." "..." "..."])}
+                   "c" {:room "b"
+                        :recursive (ag/lines->grid ["aba" "aba" "aba"])
+                        :mundane (ag/lines->grid ["..." "..." "..."])}}
+                  "a")))
 
 (defn successors [grid loc]
   (for [dir v/cardinal
