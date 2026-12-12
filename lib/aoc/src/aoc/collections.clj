@@ -16,3 +16,15 @@
   (assert (nil? (only [1 2])))
   (assert (= ::not-found (only [1 nil] ::not-found))))
 
+(defn index-by [f coll]
+  (persistent!
+   (reduce (fn [acc x]
+             (let [k (f x)]
+               (when (contains? acc k)
+                 (throw (ex-info "Duplicate key in index-by" {:key k})))
+               (assoc! acc k x)))
+           (transient {})
+           coll)))
+
+(comment (index-by :id [{:id 1} {:id 2}]))
+
