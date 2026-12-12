@@ -22,28 +22,29 @@
 
 (translate (ag/lines->grid ["ab" "ba"]) [2 3])
 
-(defn expand [rooms id]
+(defn expand [rooms final id]
   (let [grid (:recursive (get rooms id))
         [rows cols] (ag/dims grid)]
     (reduce-kv
      (fn [g [x y] v]
-       (merge g (translate (:recursive (get rooms (str v)))
+       (merge g (translate ((if final :mundane :recursive)
+                            (get rooms (str v)))
                            [(* x rows) (* y cols)])))
      {}
      grid)))
 
-(println)
-(println (ag/grid->str
-          (expand {"a" {:room "a"
-                        :recursive (ag/lines->grid ["aca" "bab" "aba"])
-                        :mundane (ag/lines->grid ["#.#" "..." "#.#"])}
-                   "b" {:room "b"
-                        :recursive (ag/lines->grid ["bbb" "aaa" "bbb"])
-                        :mundane (ag/lines->grid ["..." "..." "..."])}
-                   "c" {:room "b"
-                        :recursive (ag/lines->grid ["aba" "aba" "aba"])
-                        :mundane (ag/lines->grid ["..." "..." "..."])}}
-                  "a")))
+(ag/display
+ (expand {"a" {:room "a"
+               :recursive (ag/lines->grid ["aca" "bab" "aba"])
+               :mundane (ag/lines->grid ["#.#" "..." "#.#"])}
+          "b" {:room "b"
+               :recursive (ag/lines->grid ["bbb" "aaa" "bbb"])
+               :mundane (ag/lines->grid ["..." "..." "..."])}
+          "c" {:room "b"
+               :recursive (ag/lines->grid ["aba" "aba" "aba"])
+               :mundane (ag/lines->grid ["..." "..." "..."])}}
+         true
+         "a"))
 
 (defn successors [grid loc]
   (for [dir v/cardinal

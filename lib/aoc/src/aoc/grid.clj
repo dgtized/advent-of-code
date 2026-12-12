@@ -28,3 +28,6 @@
   (let [ks (keys grid)]
     [(inc (first (apply max-key first ks)))
      (inc (second (apply max-key second ks)))]))
+
+(defn display [grid]
+  (println (str "\n" (dims grid) "\n" (grid->str grid))))
