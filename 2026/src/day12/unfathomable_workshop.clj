@@ -4,7 +4,9 @@
    [aoc.graph :as graph]
    [aoc.grid :as ag]
    [aoc.vector :as v]
-   [clojure.string :as str]))
+   [clojure.string :as str]
+   [clojure.set :as set]
+   [aoc.collections :as coll]))
 
 (def input (slurp "src/day12/input"))
 (def example (slurp "src/day12/example"))
@@ -65,14 +67,14 @@
         :when (= \. (get grid move))]
     move))
 
-(defn route-costs [{grid :mundane}]
+(defn route-costs [grid]
   (for [[src dst] (ac/all-pairs (entries grid))]
     [[src dst]
      (count (graph/a*-search {:successors (partial successors grid)
                               :sources [src]
                               :goal? #{dst}}))]))
 
-(route-costs (first (parse example)))
+(route-costs (:mundane (first (parse example))))
 
 (defn traversals [{:keys [room recursive mundane] :as r}]
   (assoc r
