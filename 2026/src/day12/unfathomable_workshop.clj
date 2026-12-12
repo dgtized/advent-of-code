@@ -1,8 +1,10 @@
 (ns day12.unfathomable-workshop
-  (:require [clojure.string :as str]
-            [aoc.grid :as ag]
-            [aoc.graph :as graph]
-            [aoc.vector :as v]))
+  (:require
+   [aoc.combinatorics :as ac]
+   [aoc.graph :as graph]
+   [aoc.grid :as ag]
+   [aoc.vector :as v]
+   [clojure.string :as str]))
 
 (def input (slurp "src/day12/input"))
 (def example (slurp "src/day12/example"))
@@ -46,11 +48,31 @@
          true
          "a"))
 
+(defn entries [grid]
+  (let [[mx my] (ag/dims grid)]
+    (keep (fn [[[x y] val]]
+            (when (and (or (= x 0) (= x (dec mx))
+                           (= y 0) (= y (dec my)))
+                       (= val \.))
+              [x y]))
+          grid)))
+
+(entries (:mundane (first (parse example))))
+
 (defn successors [grid loc]
   (for [dir v/cardinal
         :let [move (v/v+ loc dir)]
         :when (= \. (get grid move))]
     move))
+
+(defn route-costs [{grid :mundane}]
+  (for [[src dst] (ac/all-pairs (entries grid))]
+    [[src dst]
+     (count (graph/a*-search {:successors (partial successors grid)
+                              :sources [src]
+                              :goal? #{dst}}))]))
+
+(route-costs (first (parse example)))
 
 (defn traversals [{:keys [room recursive mundane] :as r}]
   (assoc r
