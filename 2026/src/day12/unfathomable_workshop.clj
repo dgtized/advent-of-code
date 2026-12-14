@@ -10,11 +10,14 @@
 (def input (slurp "src/day12/input"))
 (def example (slurp "src/day12/example"))
 
+(defn parse-grid [s]
+  (update-vals (ag/lines->grid (str/split-lines s)) str))
+
 (defn parse [in]
   (for [[room recursive mundane] (partition 3 (mapv str/triml (str/split in #"\n\n")))]
     {:room (second (re-find #"\"(.+)\"" room))
-     :recursive (ag/lines->grid (str/split-lines recursive))
-     :mundane (ag/lines->grid (str/split-lines mundane))}))
+     :recursive (parse-grid recursive)
+     :mundane (parse-grid mundane)}))
 
 (defn translate [grid t]
   (reduce-kv
@@ -23,29 +26,32 @@
    {}
    grid))
 
-(translate (ag/lines->grid ["ab" "ba"]) [2 3])
+(translate (parse-grid "ab\nba") [2 3])
 
 (defn expand [rooms grid final]
   (let [[rows cols] (ag/dims grid)]
     (reduce-kv
      (fn [g [x y] v]
        (merge g (translate ((if final :mundane :recursive)
-                            (get rooms (str v)))
-                           [(* x rows) (* y cols)])))
+                            (get rooms v))
+                           [(* x cols) (* y rows)])))
      {}
      grid)))
 
 (let [rooms {"a" {:room "a"
-                  :recursive (ag/lines->grid ["aca" "bab" "aba"])
-                  :mundane (ag/lines->grid ["#.#" "..." "#.#"])}
+                  :recursive (parse-grid "aca\nbab\naba")
+                  :mundane (parse-grid "#.#\n...\n#.#")}
              "b" {:room "b"
-                  :recursive (ag/lines->grid ["bbb" "aaa" "bbb"])
-                  :mundane (ag/lines->grid ["..." "..." "..."])}
+                  :recursive (parse-grid "bbb\naaa\nbbb")
+                  :mundane (parse-grid "...\n...\n...")}
              "c" {:room "b"
-                  :recursive (ag/lines->grid ["aba" "aba" "aba"])
-                  :mundane (ag/lines->grid ["..." "..." "..."])}}]
+                  :recursive (parse-grid "aba\naba\naba")
+                  :mundane (parse-grid "...\n...\n...")}}]
   (ag/display
-   (expand rooms (:recursive (get rooms "a")) true)))
+   (expand rooms (:recursive (get rooms "a")) true))
+
+  (ag/display
+   (expand rooms (expand rooms (:recursive (get rooms "a")) false) false)))
 
 (defn entries [grid]
   (let [[mx my] (ag/dims grid)]
@@ -75,8 +81,8 @@
 (route-costs (:mundane (first (parse example))))
 
 ;; why blank lines?
-(let [rooms (coll/index-by :room (parse example))]
-  (ag/display (expand rooms (expand rooms (:recursive (get rooms "T")) false) true)))
+#_(let [rooms (coll/index-by :room (parse example))]
+    (ag/display (expand rooms (expand rooms (:recursive (get rooms "T")) false) true)))
 
 (defn traversals [{:keys [room recursive mundane] :as r}]
   (assoc r
