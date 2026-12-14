@@ -65,11 +65,12 @@
     move))
 
 (defn route-costs [grid]
-  (for [[src dst] (ac/all-pairs (entries grid))]
-    [[src dst]
-     (count (graph/a*-search {:successors (partial successors grid)
-                              :sources [src]
-                              :goal? #{dst}}))]))
+  (for [[src dst] (ac/all-pairs (entries grid))
+        :let [cost (count (graph/a*-search {:successors (partial successors grid)
+                                            :sources [src]
+                                            :goal? #{dst}}))]
+        :when (> cost 0)]
+    [[src dst] cost]))
 
 (route-costs (:mundane (first (parse example))))
 
