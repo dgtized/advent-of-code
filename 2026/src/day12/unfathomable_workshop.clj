@@ -28,12 +28,11 @@
 
 (translate (parse-grid "ab\nba") [2 3])
 
-(defn expand [rooms grid final]
-  (let [[rows cols] (ag/dims grid)]
+(defn expand [rooms grid room-type]
+  (let [[cols rows] (ag/dims (room-type (first (vals rooms))))]
     (reduce-kv
      (fn [g [x y] v]
-       (merge g (translate ((if final :mundane :recursive)
-                            (get rooms v))
+       (merge g (translate (room-type (get rooms v))
                            [(* x cols) (* y rows)])))
      {}
      grid)))
@@ -48,9 +47,9 @@
                   :recursive (parse-grid "aba\naba\naba")
                   :mundane (parse-grid ".#.\n###\n.#.")}}]
   (ag/display
-   (expand rooms (:recursive (get rooms "a")) true))
+   (expand rooms (:recursive (get rooms "a")) :recursive))
 
-  (ag/display (expand rooms (expand rooms (:recursive (get rooms "a")) false) false)))
+  (ag/display (expand rooms (expand rooms (:recursive (get rooms "a")) :recursive) :mundane)))
 
 (defn entries [grid]
   (let [[mx my] (ag/dims grid)]
@@ -80,8 +79,8 @@
 (route-costs (:mundane (first (parse example))))
 
 ;; why blank lines?
-#_(let [rooms (coll/index-by :room (parse example))]
-    (ag/display (expand rooms (expand rooms (:recursive (get rooms "T")) false) true)))
+(let [rooms (coll/index-by :room (parse example))]
+  (ag/display (expand rooms (expand rooms (:recursive (get rooms "T")) :recursive) :mundane)))
 
 (defn traversals [{:keys [room recursive mundane] :as r}]
   (assoc r
