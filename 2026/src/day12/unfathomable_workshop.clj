@@ -57,7 +57,7 @@
     (keep (fn [[[x y] val]]
             (when (and (or (= x 0) (= x (dec mx))
                            (= y 0) (= y (dec my)))
-                       (= val \.))
+                       (= val "."))
               [x y]))
           grid)))
 
@@ -66,7 +66,7 @@
 (defn successors [grid loc]
   (for [dir v/cardinal
         :let [move (v/v+ loc dir)]
-        :when (= \. (get grid move))]
+        :when (= "." (get grid move))]
     move))
 
 (defn route-costs [grid]
