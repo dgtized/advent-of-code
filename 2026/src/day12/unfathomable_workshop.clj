@@ -79,17 +79,14 @@
 (route-costs (:mundane (first (parse example))))
 
 ;; why blank lines?
-(let [rooms (coll/index-by :room (parse example))]
-  (ag/display (expand rooms (expand rooms (:recursive (get rooms "T")) :recursive) :mundane)))
+#_(let [rooms (coll/index-by :room (parse example))]
+    (ag/display (expand rooms (expand rooms (:recursive (get rooms "T")) :recursive) :mundane)))
 
-(defn traversals [{:keys [room recursive mundane] :as r}]
-  (assoc r
-         :connections
-         ()
-         (graph/a*-search)))
+(defn traversals [rooms {:keys [room recursive] :as r}]
+  [room (route-costs (expand rooms (expand rooms recursive :recursive) :mundane))])
 
 (defn part1 [in]
-  (map traversals in))
+  (map (partial traversals (coll/index-by :room in)) in))
 
 (assert (= (part1 (parse example))))
 (assert (= (part1 (parse input))))
