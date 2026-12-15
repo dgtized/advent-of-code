@@ -46,12 +46,11 @@
                   :mundane (parse-grid "...\n...\n...")}
              "c" {:room "b"
                   :recursive (parse-grid "aba\naba\naba")
-                  :mundane (parse-grid "...\n...\n...")}}]
+                  :mundane (parse-grid ".#.\n###\n.#.")}}]
   (ag/display
    (expand rooms (:recursive (get rooms "a")) true))
 
-  (ag/display
-   (expand rooms (expand rooms (:recursive (get rooms "a")) false) false)))
+  (ag/display (expand rooms (expand rooms (:recursive (get rooms "a")) false) false)))
 
 (defn entries [grid]
   (let [[mx my] (ag/dims grid)]
