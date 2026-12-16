@@ -85,6 +85,8 @@
 (defn traversals [rooms {:keys [room recursive] :as r}]
   [room (route-costs (expand rooms (expand rooms recursive :recursive) :mundane))])
 
+(map (juxt :room (comp frequencies vals :recursive)) (parse input))
+
 (defn part1 [in]
   (map (partial traversals (coll/index-by :room in)) in))
 
