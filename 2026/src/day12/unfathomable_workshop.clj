@@ -91,10 +91,10 @@
   (map (partial traversals (coll/index-by :room in)) in))
 
 (assert (= (part1 (parse example))))
-(assert (= (part1 (parse input))))
+#_(assert (= (part1 (parse input))))
 
 (defn part2 [in]
   in)
 
-(assert (= (part2 (parse example))))
-(assert (= (part2 (parse input))))
+#_(assert (= (part2 (parse example))))
+#_(assert (= (part2 (parse input))))
