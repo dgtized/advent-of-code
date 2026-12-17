@@ -37,6 +37,10 @@
      {}
      grid)))
 
+(defn expand-depth [rooms grid depth]
+  (let [n-grid (nth (iterate (fn [g] (expand rooms grid :recursive)) grid) (dec depth))]
+    (expand rooms n-grid :mundane)))
+
 (let [rooms {"a" {:room "a"
                   :recursive (parse-grid "aca\nbab\naba")
                   :mundane (parse-grid "#.#\n...\n#.#")}
@@ -86,6 +90,9 @@
   [room (route-costs (expand rooms (expand rooms recursive :recursive) :mundane))])
 
 (map (juxt :room (comp frequencies vals :recursive)) (parse input))
+
+(let [rooms (coll/index-by :room (parse example))]
+  (expand-depth rooms (get-in rooms ["T" :recursive]) 2))
 
 (defn part1 [in]
   (map (partial traversals (coll/index-by :room in)) in))
